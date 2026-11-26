@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JAD BARBER — Agendamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0b0d;
+      --bg-card: #141418;
+      --bg-elevated: #1c1c22;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --gold: #d4af37;
+      --gold-hover: #e6c34d;
+      --gold-soft: rgba(212, 175, 55, 0.12);
+      --text-primary: #f5f5f7;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(212, 175, 55, 0.07), transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(212, 175, 55, 0.05), transparent 40%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* HEADER ALINHADO AO CONTAINER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 13, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #d4af37, #9a7b1c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b0b0d;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+    }
+
+    .brand-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      letter-spacing: 2.5px;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 16px 6px 8px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    .btn-sair {
+      padding: 9px 18px;
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-sair:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* GRID DESKTOP EM 3 COLUNAS */
+    .dashboard-grid {
+      max-width: 1480px;
+      margin: 28px auto 0;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .panel-agenda {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        padding: 0 16px;
+      }
+      .panel-agenda {
+        grid-column: span 1;
+      }
+      .header-inner {
+        padding: 14px 16px;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+
+    .panel-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .panel-header p {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: 5px;
+    }
+
+    .section-subtitle {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      margin-top: 22px;
+    }
+
+    .section-subtitle:first-of-type {
+      margin-top: 0;
+    }
+
+    /* LISTA DE SERVIÇOS */
+    .services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-card:hover {
+      border-color: rgba(212, 175, 55, 0.35);
+      transform: translateX(2px);
+    }
+
+    .option-card.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .service-info h4 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .service-info span {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 3px;
+    }
+
+    .service-price {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 7px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* CARDS DE BARBEIRO */
+    .barbers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .barber-card {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .barber-card:hover {
+      border-color: rgba(212, 175, 55, 0.35);
+    }
+
+    .barber-card.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .barber-avatar {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: #27272f;
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .barber-card.selected .barber-avatar {
+      background: var(--gold);
+      color: #0b0b0d;
+    }
+
+    .barber-card h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* DATA E GRADE DE HORÁRIOS */
+    .date-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      color-scheme: dark;
+      margin-bottom: 18px;
+      transition: border-color 0.2s;
+    }
+
+    .date-input:focus {
+      border-color: var(--gold);
+    }
+
+    .time-slots-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .time-slot {
+      padding: 11px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .time-slot:hover:not(.disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.06);
+    }
+
+    .time-slot.selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0b0b0d;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    }
+
+    .time-slot.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      text-decoration: line-through;
+      background: #121216;
+      color: var(--text-muted);
+    }
+
+    /* RESUMO E CONFIRMAÇÃO */
+    .booking-footer {
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    .booking-summary {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-details {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .summary-details strong {
+      color: var(--text-primary);
+    }
+
+    .summary-total {
+      text-align: right;
+    }
+
+    .summary-total span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .summary-total strong {
+      font-size: 1.3rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .btn-confirmar {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d4af37, #b89225);
+      color: #0b0b0d;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-confirmar:hover {
+      background: linear-gradient(135deg, #e5c149, #c9a12c);
+      transform: translateY(-1px);
+    }
+
+    /* COLUNA 3: MEUS AGENDAMENTOS */
+    .appointments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .empty-state svg {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+      color: var(--gold);
+    }
+
+    .appointment-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .appointment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .appointment-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .appointment-price {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .appointment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .appointment-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .badge-confirmado {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-cancelar {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancelar:hover {
+      border-color: var(--danger);
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* TOAST DE NOTIFICAÇÃO */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #18181f;
+      border: 1px solid var(--gold);
+      color: var(--text-primary);
+      padding: 14px 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      z-index: 100;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">JB</div>
+        <div class="brand-text">
+          <h1>JAD BARBER</h1>
+          <span><i class="status-dot"></i> Expediente: 08:00 às 18:00 (intervalos de 30 min)</span>
+        </div>
+      </div>
+
+      <div class="user-controls">
+        <div class="user-pill">
+          <div class="user-avatar" id="avatarInicial">C</div>
+          <span id="nomeUtilizador">Cliente</span>
+        </div>
+        <button type="button" class="btn-sair" onclick="terminarSessao()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-grid">
+    <!-- COLUNA 1: SERVIÇO E BARBEIRO -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <h2>Serviço & Profissional</h2>
+          <span class="step-badge">Passo 1 e 2</span>
+        </div>
+        <p>Selecione o atendimento desejado e o barbeiro.</p>
+      </div>
+
+      <div class="section-subtitle">1. Escolha o Serviço</div>
+      <div class="services-list" id="listaServicos">
+        <div class="option-card selected" data-servico="Corte de Cabelo" data-preco="30" onclick="selecionarServico(this)">
+          <div class="service-info">
+            <h4>Corte de Cabelo</h4>
+            <span>Degradê, social ou tesoura</span>
+          </div>
+          <div class="service-price">R$ 30,00</div>
+        </div>
+
+        <div class="option-card" data-servico="Barba Completa" data-preco="20" onclick="selecionarServico(this)">
+          <div class="service-info">
+            <h4>Barba Completa</h4>
+            <span>Toalha quente e navalha</span>
+          </div>
+          <div class="service-price">R$ 20,00</div>
+        </div>
+
+        <div class="option-card" data-servico="Corte + Barba" data-preco="45" onclick="selecionarServico(this)">
+          <div class="service-info">
+            <h4>Corte + Barba</h4>
+            <span>Combo completo</span>
+          </div>
+          <div class="service-price">R$ 45,00</div>
+        </div>
+
+        <div class="option-card" data-servico="Corte + Sobrancelha" data-preco="35" onclick="selecionarServico(this)">
+          <div class="service-info">
+            <h4>Corte + Sobrancelha</h4>
+            <span>Acabamento na navalha</span>
+          </div>
+          <div class="service-price">R$ 35,00</div>
+        </div>
+      </div>
+
+      <div class="section-subtitle">2. Escolha o Barbeiro</div>
+      <div class="barbers-grid" id="listaBarbeiros">
+        <div class="barber-card selected" data-barbeiro="João Silva" onclick="selecionarBarbeiro(this)">
+          <div class="barber-avatar">JS</div>
+          <h4>João Silva</h4>
+        </div>
+
+        <div class="barber-card" data-barbeiro="André Costa" onclick="selecionarBarbeiro(this)">
+          <div class="barber-avatar">AC</div>
+          <h4>André Costa</h4>
+        </div>
+
+        <div class="barber-card" data-barbeiro="Diogo Martins" onclick="selecionarBarbeiro(this)">
+          <div class="barber-avatar">DM</div>
+          <h4>Diogo Martins</h4>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA 2: DATA, HORÁRIOS (30 EM 30 MIN) E CONFIRMAÇÃO -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <h2>Data & Horário</h2>
+          <span class="step-badge">Passo 3</span>
+        </div>
+        <p>Horários fixos a cada 30 minutos (08:00 até 18:00).</p>
+      </div>
+
+      <form id="formAgendamento" onsubmit="criarAgendamento(event)" style="display:flex; flex-direction:column; flex:1;">
+        <div class="section-subtitle">Selecione o Dia</div>
+        <input type="date" id="dataAgendamento" class="date-input" required onchange="aoMudarDataOuBarbeiro()">
+
+        <div class="time-slots-header">
+          <span>Horários (30 em 30 min)</span>
+          <span id="horarioSelecionadoTexto" style="color: var(--gold); font-weight: 600;">Escolha um horário</span>
+        </div>
+        <div class="time-grid" id="gradeHorarios"></div>
+
+        <div class="booking-footer">
+          <div class="booking-summary">
+            <div class="summary-details">
+              <div>Serviço: <strong id="resumoServico">Corte de Cabelo</strong></div>
+              <div>Barbeiro: <strong id="resumoBarbeiro">João Silva</strong></div>
+              <div>Quando: <strong id="resumoQuando">Selecione um horário</strong></div>
+            </div>
+            <div class="summary-total">
+              <span>Total</span>
+              <strong id="resumoPreco">R$ 30,00</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-confirmar">Confirmar Agendamento</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- COLUNA 3: MEUS AGENDAMENTOS -->
+    <aside class="panel panel-agenda">
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <h2>Meus Agendamentos</h2>
+          <span class="step-badge" id="contadorAgendamentos">0 marcados</span>
+        </div>
+        <p>Seus horários confirmados na barbearia.</p>
+      </div>
+      <div class="appointments-list" id="listaAgendamentos"></div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toastAviso">
+    <span style="color: var(--gold); font-weight: bold;">✓</span>
+    <span id="toastMensagem">Agendamento confirmado!</span>
+  </div>
+
+  <script>
+    // Verificação de sessão
+    const dadosSessao =
+      localStorage.getItem('utilizadorLogado') ||
+      localStorage.getItem('usuarioLogado') ||
+      localStorage.getItem('jad_barber_user');
+
+    const utilizador = dadosSessao ? JSON.parse(dadosSessao) : null;
+
+    if (!utilizador) {
+      window.location.href = 'index.html';
+    } else {
+      const nome = utilizador.nome || 'Cliente';
+      document.getElementById('nomeUtilizador').innerText = nome;
+      document.getElementById('avatarInicial').innerText = nome.charAt(0).toUpperCase();
+    }
+
+    // Estado atual
+    let servicoAtual = 'Corte de Cabelo';
+    let precoAtual = 30;
+    let barbeiroAtual = 'João Silva';
+    let horarioAtual = '';
+
+    // Gera horários de 30 em 30 minutos das 08:00 às 18:00
+    function gerarHorariosExpediente(horaInicio = 8, horaFim = 18) {
+      const lista = [];
+      for (let minutos = horaInicio * 60; minutos <= horaFim * 60; minutos += 30) {
+        const hh = String(Math.floor(minutos / 60)).padStart(2, '0');
+        const mm = String(minutos % 60).padStart(2, '0');
+        lista.push(`${hh}:${mm}`);
+      }
+      return lista;
+    }
+
+    const horariosDisponiveis = gerarHorariosExpediente(8, 18);
+
+    function obterDataHojeISO() {
+      const hoje = new Date();
+      const yyyy = hoje.getFullYear();
+      const mm = String(hoje.getMonth() + 1).padStart(2, '0');
+      const dd = String(hoje.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function inicializarTela() {
+      const inputData = document.getElementById('dataAgendamento');
+      const hojeISO = obterDataHojeISO();
+      inputData.min = hojeISO;
+      inputData.value = hojeISO;
+
+      renderizarGradeHorarios();
+      atualizarResumo();
+      carregarAgendamentos();
+    }
+
+    function obterReservasGlobais() {
+      return JSON.parse(localStorage.getItem('jad_barber_reservas_globais')) || [];
+    }
+
+    function renderizarGradeHorarios() {
+      const grade = document.getElementById('gradeHorarios');
+      const dataSelecionada = document.getElementById('dataAgendamento').value;
+
+      // Verifica APENAS horários já marcados com o barbeiro escolhido na data selecionada
+      const todasReservas = obterReservasGlobais();
+      const horariosOcupados = todasReservas
+        .filter(r => r.data === dataSelecionada && r.barbeiro === barbeiroAtual)
+        .map(r => r.hora);
+
+      grade.innerHTML = '';
+      let horarioAindaValido = false;
+
+      horariosDisponiveis.forEach((hora) => {
+        const jaOcupado = horariosOcupados.includes(hora);
+
+        const btn = document.createElement('div');
+        btn.className = 'time-slot';
+        btn.innerText = hora;
+
+        if (jaOcupado) {
+          btn.classList.add('disabled');
+          btn.title = 'Horário já marcado com este barbeiro';
+        } else {
+          if (horarioAtual === hora) {
+            btn.classList.add('selected');
+            horarioAindaValido = true;
+          }
+          btn.onclick = () => selecionarHorario(btn, hora);
+        }
+
+        grade.appendChild(btn);
+      });
+
+      if (!horarioAindaValido) {
+        horarioAtual = '';
+        document.getElementById('horarioSelecionadoTexto').innerText = 'Escolha um horário';
+      }
+    }
+
+    function aoMudarDataOuBarbeiro() {
+      renderizarGradeHorarios();
+      atualizarResumo();
+    }
+
+    function selecionarServico(elemento) {
+      document.querySelectorAll('#listaServicos .option-card').forEach(c => c.classList.remove('selected'));
+      elemento.classList.add('selected');
+      servicoAtual = elemento.dataset.servico;
+      precoAtual = Number(elemento.dataset.preco);
+      atualizarResumo();
+    }
+
+    function selecionarBarbeiro(elemento) {
+      document.querySelectorAll('#listaBarbeiros .barber-card').forEach(c => c.classList.remove('selected'));
+      elemento.classList.add('selected');
+      barbeiroAtual = elemento.dataset.barbeiro;
+      aoMudarDataOuBarbeiro();
+    }
+
+    function selecionarHorario(elemento, hora) {
+      document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+      elemento.classList.add('selected');
+      horarioAtual = hora;
+      document.getElementById('horarioSelecionadoTexto').innerText = `Selecionado: ${hora}`;
+      atualizarResumo();
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return '';
+      const [ano, mes, dia] = dataISO.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function atualizarResumo() {
+      const dataVal = document.getElementById('dataAgendamento').value;
+      document.getElementById('resumoServico').innerText = servicoAtual;
+      document.getElementById('resumoBarbeiro').innerText = barbeiroAtual;
+      document.getElementById('resumoPreco').innerText = formatarMoeda(precoAtual);
+
+      if (dataVal && horarioAtual) {
+        document.getElementById('resumoQuando').innerText = `${formatarDataBR(dataVal)} às ${horarioAtual}`;
+      } else if (dataVal) {
+        document.getElementById('resumoQuando').innerText = `${formatarDataBR(dataVal)} (escolha o horário)`;
+      } else {
+        document.getElementById('resumoQuando').innerText = 'Selecione data e hora';
+      }
+    }
+
+    function mostrarToast(mensagem) {
+      const toast = document.getElementById('toastAviso');
+      document.getElementById('toastMensagem').innerText = mensagem;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function terminarSessao() {
+      localStorage.removeItem('utilizadorLogado');
+      localStorage.removeItem('usuarioLogado');
+      localStorage.removeItem('jad_barber_user');
+      window.location.href = 'index.html';
+    }
+
+    function obterChaveAgendamentos() {
+      const id = (utilizador && utilizador.email) ? utilizador.email : 'geral';
+      return `agendamentos_${id}`;
+    }
+
+    function carregarAgendamentos() {
+      const listaDiv = document.getElementById('listaAgendamentos');
+      const contador = document.getElementById('contadorAgendamentos');
+      const agendamentos = JSON.parse(localStorage.getItem(obterChaveAgendamentos())) || [];
+
+      contador.innerText = `${agendamentos.length} ${agendamentos.length === 1 ? 'marcado' : 'marcados'}`;
+
+      if (agendamentos.length === 0) {
+        listaDiv.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <p>Nenhum horário agendado ainda.<br>Escolha um horário ao lado para começar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listaDiv.innerHTML = '';
+      agendamentos.forEach((item, index) => {
+        const valorFormatado = item.preco ? formatarMoeda(item.preco) : 'R$ 30,00';
+        const dataExibicao = item.data.includes('-') ? formatarDataBR(item.data) : item.data;
+
+        const card = document.createElement('div');
+        card.className = 'appointment-card';
+        card.innerHTML = `
+          <div class="appointment-top">
+            <div class="appointment-title">${item.servico}</div>
+            <div class="appointment-price">${valorFormatado}</div>
+          </div>
+          <div class="appointment-meta">
+            <span>✂️ ${item.barbeiro}</span>
+            <span>📅 ${dataExibicao}</span>
+            <span>🕒 ${item.hora}</span>
+          </div>
+          <div class="appointment-footer">
+            <span class="badge-confirmado">Confirmado</span>
+            <button type="button" class="btn-cancelar" onclick="cancelarAgendamento(${index})">Cancelar</button>
+          </div>
+        `;
+        listaDiv.appendChild(card);
+      });
+    }
+
+    function criarAgendamento(e) {
+      e.preventDefault();
+      const dataVal = document.getElementById('dataAgendamento').value;
+
+      if (!horarioAtual || !horariosDisponiveis.includes(horarioAtual)) {
+        mostrarToast('Selecione um horário válido em intervalos de 30 minutos.');
+        return;
+      }
+
+      const novoAgendamento = {
+        servico: servicoAtual,
+        preco: precoAtual,
+        barbeiro: barbeiroAtual,
+        data: dataVal,
+        hora: horarioAtual,
+        clienteEmail: utilizador ? utilizador.email : 'geral'
+      };
+
+      const agendamentos = JSON.parse(localStorage.getItem(obterChaveAgendamentos())) || [];
+      agendamentos.push(novoAgendamento);
+      localStorage.setItem(obterChaveAgendamentos(), JSON.stringify(agendamentos));
+
+      const todasReservas = obterReservasGlobais();
+      todasReservas.push(novoAgendamento);
+      localStorage.setItem('jad_barber_reservas_globais', JSON.stringify(todasReservas));
+
+      horarioAtual = '';
+      renderizarGradeHorarios();
+      atualizarResumo();
+      carregarAgendamentos();
+      mostrarToast('Horário agendado com sucesso!');
+    }
+
+    function cancelarAgendamento(index) {
+      const agendamentos = JSON.parse(localStorage.getItem(obterChaveAgendamentos())) || [];
+      const removido = agendamentos[index];
+
+      agendamentos.splice(index, 1);
+      localStorage.setItem(obterChaveAgendamentos(), JSON.stringify(agendamentos));
+
+      if (removido) {
+        const todasReservas = obterReservasGlobais().filter(
+          r => !(r.data === removido.data && r.hora === removido.hora && r.barbeiro === removido.barbeiro)
+        );
+        localStorage.setItem('jad_barber_reservas_globais', JSON.stringify(todasReservas));
+      }
+
+      renderizarGradeHorarios();
+      carregarAgendamentos();
+      mostrarToast('Agendamento cancelado e horário liberado.');
+    }
+
+    inicializarTela();
+  </script>
+</body>
+</html>

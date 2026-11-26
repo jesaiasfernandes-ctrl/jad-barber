@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <title>JAD BARBER - Agenda do Barbeiro</title>
+  <style>
+    body { background: #121212; color: #fff; font-family: Arial, sans-serif; margin: 0; }
+    header { background: #1e1e1e; padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; }
+    .logo { color: #d4af37; font-weight: bold; font-size: 1.4rem; }
+    .btn-sair { padding: 8px 14px; border: 1px solid #ff5555; background: transparent; color: #ff5555; border-radius: 5px; cursor: pointer; }
+    .container { max-width: 800px; margin: 40px auto; padding: 25px; background: #1e1e1e; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">JAD BARBER — BARBEIRO</div>
+    <div>
+      <span id="nomeBarbeiro" style="margin-right: 15px;"></span>
+      <button class="btn-sair" onclick="localStorage.clear(); window.location.href='index.html';">Sair</button>
+    </div>
+  </header>
+  <div class="container">
+    <h2 style="color:#d4af37; margin-bottom: 15px;">Agenda de Atendimentos</h2>
+    <p style="color:#ccc;">Sessão iniciada com sucesso no perfil de Barbeiro.</p>
+  </div>
+  <script>
+    const u = JSON.parse(localStorage.getItem('utilizadorLogado'));
+    if (!u) window.location.href = 'index.html';
+    else document.getElementById('nomeBarbeiro').innerText = u.nome;
+  </script>
+</body>
+</html>
