@@ -58,7 +58,6 @@
       }
     }
 
-    /* CABEÇALHO DA MARCA */
     .brand-header {
       text-align: center;
       margin-bottom: 30px;
@@ -94,7 +93,6 @@
       margin-top: 6px;
     }
 
-    /* ABAS DE NAVEGAÇÃO (LOGIN / REGISTO) */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -128,7 +126,6 @@
       box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
     }
 
-    /* CAMPOS DO FORMULÁRIO */
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -197,7 +194,6 @@
       color: var(--gold);
     }
 
-    /* BOTÃO PRINCIPAL */
     .btn-submit {
       width: 100%;
       padding: 15px;
@@ -239,7 +235,6 @@
       text-decoration: underline;
     }
 
-    /* ALERTAS DE FEEDBACK */
     .alert {
       padding: 13px 16px;
       border-radius: 10px;
@@ -333,7 +328,7 @@
         <div class="form-group">
           <label for="regPasse">Palavra-passe</label>
           <div class="input-wrapper">
-            <input type="password" id="regPasse" placeholder="Mín. 8 caracteres" required>
+            <input type="password" id="regPasse" placeholder="Mín. 6 caracteres" required>
             <button type="button" class="toggle-pass" onclick="alternarVisibilidade('regPasse', this)">Ver</button>
           </div>
         </div>
@@ -356,6 +351,37 @@
   </div>
 
   <script>
+    const CHAVE_CONTAS = 'jad_barber_contas';
+
+    // Inicializa contas padrão de teste (Admin e Barbeiro) no navegador se ainda não existirem
+    function inicializarContasPadrao() {
+      if (!localStorage.getItem(CHAVE_CONTAS)) {
+        const contasIniciais = [
+          {
+            id: 1,
+            nome: 'Administrador JAD',
+            email: 'admin@jadbarber.com',
+            telemovel: '(83) 99999-0001',
+            palavra_passe: '123456',
+            perfil: 'admin',
+            redirecionarPara: 'admin-painel.html'
+          },
+          {
+            id: 2,
+            nome: 'João Silva (Barbeiro)',
+            email: 'barbeiro@jadbarber.com',
+            telemovel: '(83) 99999-0002',
+            palavra_passe: '123456',
+            perfil: 'barbeiro',
+            redirecionarPara: 'barbeiro-agenda.html'
+          }
+        ];
+        localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contasIniciais));
+      }
+    }
+
+    inicializarContasPadrao();
+
     function alternarFormulario(modo) {
       const formLogin = document.getElementById('formLogin');
       const formRegisto = document.getElementById('formRegisto');
@@ -398,70 +424,83 @@
       document.getElementById('mensagemFeedback').style.display = 'none';
     }
 
-    async function tratarRegisto(e) {
+    function tratarRegisto(e) {
       e.preventDefault();
       ocultarMensagem();
 
-      const payload = {
-        nome_completo: document.getElementById('regNome').value,
-        email: document.getElementById('regEmail').value,
-        telemovel: document.getElementById('regTelemovel').value,
-        palavra_passe: document.getElementById('regPasse').value,
-        confirmacao_palavra_passe: document.getElementById('regConfirmaPasse').value
+      const nome = document.getElementById('regNome').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const telemovel = document.getElementById('regTelemovel').value.trim();
+      const passe = document.getElementById('regPasse').value;
+      const confirmaPasse = document.getElementById('regConfirmaPasse').value;
+
+      if (passe.length < 6) {
+        exibirMensagem('A palavra-passe deve ter pelo menos 6 caracteres.', 'error');
+        return;
+      }
+
+      if (passe !== confirmaPasse) {
+        exibirMensagem('As palavras-passe não coincidem.', 'error');
+        return;
+      }
+
+      const contas = JSON.parse(localStorage.getItem(CHAVE_CONTAS)) || [];
+
+      if (contas.some(c => c.email === email)) {
+        exibirMensagem('Este e-mail já está cadastrado.', 'error');
+        return;
+      }
+
+      const novaConta = {
+        id: Date.now(),
+        nome: nome,
+        email: email,
+        telemovel: telemovel,
+        palavra_passe: passe,
+        perfil: 'cliente',
+        redirecionarPara: 'cliente-dashboard.html'
       };
 
-      try {
-        const res = await fetch('/api/registar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+      contas.push(novaConta);
+      localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contas));
 
-        if (res.ok) {
-          exibirMensagem('Conta guardada com sucesso! Já pode iniciar sessão.', 'success');
-          document.getElementById('formRegisto').reset();
-          setTimeout(() => alternarFormulario('login'), 1500);
-        } else {
-          exibirMensagem(data.erro, 'error');
-        }
-      } catch (err) {
-        exibirMensagem('Erro ao comunicar com o servidor Node.js.', 'error');
-      }
+      exibirMensagem('Conta guardada com sucesso! Já pode iniciar sessão.', 'success');
+      document.getElementById('formRegisto').reset();
+      document.getElementById('loginEmail').value = email;
+      setTimeout(() => alternarFormulario('login'), 1200);
     }
 
-    async function tratarLogin(e) {
+    function tratarLogin(e) {
       e.preventDefault();
       ocultarMensagem();
 
-      const payload = {
-        email: document.getElementById('loginEmail').value,
-        palavra_passe: document.getElementById('loginPasse').value
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const passe = document.getElementById('loginPasse').value;
+
+      const contas = JSON.parse(localStorage.getItem(CHAVE_CONTAS)) || [];
+      const utilizador = contas.find(c => c.email === email && c.palavra_passe === passe);
+
+      if (!utilizador) {
+        exibirMensagem('E-mail ou palavra-passe incorretos.', 'error');
+        return;
+      }
+
+      const dadosSessao = {
+        id: utilizador.id,
+        nome: utilizador.nome,
+        email: utilizador.email,
+        telemovel: utilizador.telemovel,
+        perfil: utilizador.perfil
       };
 
-      try {
-        const res = await fetch('/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+      localStorage.setItem('utilizadorLogado', JSON.stringify(dadosSessao));
+      localStorage.setItem('usuarioLogado', JSON.stringify(dadosSessao));
+      localStorage.setItem('jad_barber_user', JSON.stringify(dadosSessao));
 
-        if (res.ok) {
-          localStorage.setItem('utilizadorLogado', JSON.stringify(data.utilizador));
-          localStorage.setItem('usuarioLogado', JSON.stringify(data.utilizador));
-          localStorage.setItem('jad_barber_user', JSON.stringify(data.utilizador));
-
-          exibirMensagem(`Bem-vindo, ${data.utilizador.nome}! A entrar...`, 'success');
-          setTimeout(() => {
-            window.location.href = data.redirecionarPara || 'cliente-dashboard.html';
-          }, 800);
-        } else {
-          exibirMensagem(data.erro, 'error');
-        }
-      } catch (err) {
-        exibirMensagem('Erro ao comunicar com o servidor Node.js.', 'error');
-      }
+      exibirMensagem(`Bem-vindo, ${utilizador.nome}! A entrar...`, 'success');
+      setTimeout(() => {
+        window.location.href = utilizador.redirecionarPara || 'cliente-dashboard.html';
+      }, 700);
     }
   </script>
 </body>
